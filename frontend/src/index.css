@@ -1,0 +1,13 @@
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050a05;--bg2:#0c160c;
+  --green:#4ade80;--green2:#16a34a;--green3:#052e16;
+  --accent:#a3e635;
+  --text:#f0fdf4;--text2:#86efac;--muted:#6b7280;
+  --surface:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);
+  --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--green2);border-radius:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
