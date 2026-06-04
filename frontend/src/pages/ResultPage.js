@@ -1,9 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Thermometer, Droplets, CloudRain, MapPin, Leaf, RefreshCw, FlaskConical, Sprout, TrendingUp } from 'lucide-react';
+import { Thermometer, Droplets, CloudRain, MapPin, Leaf, RefreshCw, FlaskConical, Sprout, TrendingUp, Printer, Download } from 'lucide-react';
+import { printReport, downloadPDF } from '../reportUtils';
 
 const fu = (d=0) => ({initial:{opacity:0,y:20},animate:{opacity:1,y:0},transition:{delay:d,duration:0.55,ease:[0.22,1,0.36,1]}});
 const pc = p => p==='Very High'?'#4ade80':p==='High'?'#a3e635':p==='Medium'?'#fbbf24':'#9ca3af';
+
+const SOIL_TYPE_MAP = { loamy: 2, red: 3, black: 0, clay: 1, sandy: 4 };
 
 function Chip({ label, color }) {
   return <span style={{fontSize:10,fontWeight:700,letterSpacing:'0.07em',textTransform:'uppercase',color,background:`${color}18`,border:`1px solid ${color}40`,borderRadius:999,padding:'3px 10px'}}>{label}</span>;
@@ -62,7 +65,7 @@ function CropCard({ crop, rank, delay }) {
   );
 }
 
-export default function ResultPage({ result, onReset }) {
+export default function ResultPage({ result, onReset, onCompare }) {
   if (!result) return null;
   return (
     <div style={{minHeight:'100vh',background:'radial-gradient(ellipse 60% 40% at 50% 0%,#052e16,#050a05)',padding:'40px 24px'}}>
@@ -78,11 +81,28 @@ export default function ResultPage({ result, onReset }) {
               Analysis Complete
             </h1>
           </div>
-          <motion.button whileHover={{scale:1.04}} whileTap={{scale:0.96}} onClick={onReset}
-            style={{display:'flex',alignItems:'center',gap:7,background:'rgba(74,222,128,0.1)',border:'1px solid rgba(74,222,128,0.3)',borderRadius:10,padding:'9px 18px',cursor:'pointer',color:'#4ade80',fontSize:'0.85rem',fontFamily:'var(--font-h)',fontWeight:600}}
-          >
-            <RefreshCw size={13}/> New Analysis
-          </motion.button>
+          <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+            <motion.button whileHover={{scale:1.04}} whileTap={{scale:0.96}} onClick={() => printReport(result)}
+              style={{display:'flex',alignItems:'center',gap:7,background:'rgba(59, 130, 246, 0.1)',border:'1px solid rgba(59, 130, 246, 0.3)',borderRadius:10,padding:'9px 18px',cursor:'pointer',color:'#3b82f6',fontSize:'0.85rem',fontFamily:'var(--font-h)',fontWeight:600}}
+            >
+              <Printer size={13}/> Print Report
+            </motion.button>
+            <motion.button whileHover={{scale:1.04}} whileTap={{scale:0.96}} onClick={() => downloadPDF(result)}
+              style={{display:'flex',alignItems:'center',gap:7,background:'rgba(139, 92, 246, 0.1)',border:'1px solid rgba(139, 92, 246, 0.3)',borderRadius:10,padding:'9px 18px',cursor:'pointer',color:'#8b5cf6',fontSize:'0.85rem',fontFamily:'var(--font-h)',fontWeight:600}}
+            >
+              <Download size={13}/> Download PDF
+            </motion.button>
+            <motion.button whileHover={{scale:1.04}} whileTap={{scale:0.96}} onClick={onCompare}
+              style={{display:'flex',alignItems:'center',gap:7,background:'rgba(34,197,94,0.1)',border:'1px solid rgba(34,197,94,0.3)',borderRadius:10,padding:'9px 18px',cursor:'pointer',color:'#22c55e',fontSize:'0.85rem',fontFamily:'var(--font-h)',fontWeight:600}}
+            >
+              <TrendingUp size={13}/> Compare Crops
+            </motion.button>
+            <motion.button whileHover={{scale:1.04}} whileTap={{scale:0.96}} onClick={onReset}
+              style={{display:'flex',alignItems:'center',gap:7,background:'rgba(74,222,128,0.1)',border:'1px solid rgba(74,222,128,0.3)',borderRadius:10,padding:'9px 18px',cursor:'pointer',color:'#4ade80',fontSize:'0.85rem',fontFamily:'var(--font-h)',fontWeight:600}}
+            >
+              <RefreshCw size={13}/> New Analysis
+            </motion.button>
+          </div>
         </motion.div>
 
         {/* Soil banner */}
@@ -99,14 +119,22 @@ export default function ResultPage({ result, onReset }) {
           </div>
         </motion.div>
 
-        {/* Weather + soil metrics */}
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:28}}>
-          <WeatherCard delay={0.12} icon={<Thermometer size={13}/>} label="Temperature" value={result.temperature} unit="°C"  color="#f97316"/>
-          <WeatherCard delay={0.16} icon={<Droplets size={13}/>}    label="Humidity"    value={result.humidity}    unit="%"   color="#38bdf8"/>
-          <WeatherCard delay={0.20} icon={<CloudRain size={13}/>}   label="Rainfall"    value={result.rainfall}    unit="mm"  color="#818cf8"/>
-          <WeatherCard delay={0.24} icon={<FlaskConical size={13}/>}label="Soil pH"     value={result.ph}          unit=""    color="#fb923c"/>
-          <WeatherCard delay={0.28} icon={<Leaf size={13}/>}        label="Organic C"   value={result.organic_carbon} unit="%" color="#4ade80"/>
-        </div>
+        {/* Crop suitability factor cards */}
+        <motion.div {...fu(0.08)} style={{background:'rgba(255,255,255,0.02)',border:'1px solid rgba(255,255,255,0.06)',borderRadius:14,padding:18,marginBottom:28}}>
+          <div style={{fontFamily:'var(--font-h)',fontWeight:800,fontSize:'0.95rem',color:'#f0fdf4',marginBottom:10}}>Crop Suitability Factors</div>
+
+          <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:6}}>
+            <WeatherCard delay={0.12} icon={<Leaf size={13}/>} label="Nitrogen (N)" value={result.N ?? 'N/A'} unit="" color="#4ade80"/>
+            <WeatherCard delay={0.14} icon={<FlaskConical size={13}/>} label="Phosphorus (P)" value={result.P ?? 'N/A'} unit="" color="#a3e635"/>
+            <WeatherCard delay={0.16} icon={<Leaf size={13}/>} label="Potassium (K)" value={result.K ?? 'N/A'} unit="" color="#fbbf24"/>
+            <WeatherCard delay={0.18} icon={<Sprout size={13}/>} label="Soil Type" value={`${result.soil_type} (${SOIL_TYPE_MAP[(result.soil_type||'').toLowerCase()] ?? '?'})`} unit="" color="#16a34a"/>
+
+            <WeatherCard delay={0.20} icon={<Thermometer size={13}/>} label="Temperature" value={result.temperature ?? 'N/A'} unit="°C" color="#f97316"/>
+            <WeatherCard delay={0.22} icon={<Droplets size={13}/>} label="Humidity" value={result.humidity ?? 'N/A'} unit="%" color="#38bdf8"/>
+            <WeatherCard delay={0.24} icon={<CloudRain size={13}/>} label="Rainfall" value={result.rainfall ?? 'N/A'} unit="mm" color="#818cf8"/>
+            <WeatherCard delay={0.26} icon={<FlaskConical size={13}/>} label="Soil pH" value={result.ph ?? 'N/A'} unit="" color="#fb923c"/>
+          </div>
+        </motion.div>
 
         {/* Crop cards */}
         <motion.h2 {...fu(0.32)} style={{fontFamily:'var(--font-h)',fontSize:'1.3rem',fontWeight:800,marginBottom:18,letterSpacing:'-0.01em'}}>

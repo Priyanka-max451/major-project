@@ -157,9 +157,11 @@ export default function AnalysisPage({ onResult, onBack }) {
       await delay(400);
       onResult(res.data);
     } catch(e) {
-      let msg = e.response?.data?.detail || e.message || 'Cannot connect to backend. Make sure FastAPI is running on port 8000.';
-      // Check for soil image validation error
-      if (msg.toLowerCase().includes('soil')) {
+      const raw = e?.response?.data?.message ?? e?.response?.data?.detail ?? e?.message ?? 'Cannot connect to backend. Make sure FastAPI is running on port 8000.';
+      const msg = typeof raw === 'string' ? raw : JSON.stringify(raw);
+      // Check for soil image validation error safely
+      const msgLower = msg.toLowerCase();
+      if (msgLower.includes('soil')) {
         setImageErr(msg);
       } else {
         setErr(msg);

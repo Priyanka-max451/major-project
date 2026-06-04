@@ -35,6 +35,9 @@ CROP_INFO: dict = {
     "cotton":      {"profit": "High",     "yield": "1.5–2.5 tons/ha","price": "₹55–65/kg",  "season": "Kharif",  "water_need": "Medium"},
     "jute":        {"profit": "Medium",   "yield": "2–3 tons/ha",    "price": "₹30–50/kg",  "season": "Kharif",  "water_need": "High"},
     "coffee":      {"profit": "Very High","yield": "1–2 tons/ha",    "price": "₹150–300/kg","season": "Annual",  "water_need": "Medium"},
+    "pepper":      {"profit": "Very High","yield": "2–3 tons/ha",    "price": "₹250–400/kg","season": "Annual",  "water_need": "High"},
+    "cardamom":    {"profit": "Very High","yield": "0.8–1.2 tons/ha","price": "₹1200–1600/kg","season": "Annual",  "water_need": "High"},
+    "arecanut":    {"profit": "High",     "yield": "4–6 tons/ha",    "price": "₹20–30/kg",  "season": "Annual",  "water_need": "High"},
 }
 
 def crop_info(name: str) -> dict:
